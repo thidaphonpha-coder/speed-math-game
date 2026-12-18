@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คิดเลขเร็ว By ครูฟ้า</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(251, 191, 36, 0.25), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.28), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(167, 139, 250, 0.22), transparent 48%),
+        linear-gradient(160deg, #eff6ff 0%, #f8fafc 48%, #fef3c7 100%);
+    }
+    .pop-card {
+      box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+    .tile-pop {
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tile-pop:hover {
+      transform: translateY(-3px) rotate(-1deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full overflow-x-hidden text-slate-800 flex items-center justify-center p-3 sm:p-6">
+  <main class="w-full max-w-4xl overflow-x-hidden bg-white/90 backdrop-blur-xl border border-white rounded-[2rem] p-4 sm:p-7 pop-card space-y-5">
+    <!-- ส่วนหัว -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200/80 pb-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 truncate">
+          ⚡ คิดเลขเร็ว By ครูฟ้า
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto bg-slate-900 text-white rounded-2xl px-4 py-2.5 shadow-md">
+        <span class="text-xs text-slate-300">ข้อ</span>
+        <span id="questionCounter" class="text-sm font-extrabold text-sky-300 tabular-nums">1/20</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-xs text-slate-300">คะแนน</span>
+        <span id="score" class="text-lg font-extrabold text-emerald-300 tabular-nums">0</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-xs text-slate-300">ถูกติด</span>
+        <span id="streak" class="text-lg font-extrabold text-amber-300 tabular-nums">0</span>
+      </div>
+    </header>
+
+    <!-- ปุ่มเลือกโหมดและเวลา -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="bg-sky-50/90 border border-sky-200/80 rounded-2xl p-2 flex gap-2">
+        <button id="mode4Btn" type="button" onclick="setMode(4)"
+          class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-sm transition active:scale-[0.98]">
+          4 ตัว → 2 หลัก (20 ข้อ)
+        </button>
+        <button id="mode5Btn" type="button" onclick="setMode(5)"
+          class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-sky-100/70 transition active:scale-[0.98]">
+          5 ตัว → 3 หลัก (10 ข้อ)
+        </button>
+      </div>
+
+      <div class="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-2 flex gap-2">
+        <button id="time30Btn" type="button" onclick="setDuration(30)"
+          class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-500 text-white shadow-sm transition active:scale-[0.98]">
+          ⏱ 30 วินาที (เริ่มต้น)
+        </button>
+        <button id="time60Btn" type="button" onclick="setDuration(60)"
+          class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-amber-100/70 transition active:scale-[0.98]">
+          ⏱ 1 นาที
+        </button>
+      </div>
+    </section>
+
+    <!-- แถบจับเวลา -->
+    <section class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3.5 space-y-2">
+      <div class="flex items-center justify-between text-sm">
+        <span id="statusText" class="text-slate-700 font-bold">พร้อมเริ่ม</span>
+        <span id="timerText" class="text-xl font-extrabold text-blue-600 tabular-nums">00:30</span>
+      </div>
+      <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+        <div id="timerBar" class="h-full bg-gradient-to-r from-sky-500 to-blue-600 transition-all duration-300" style="width: 100%;"></div>
+      </div>
+    </section>
+
+    <!-- กล่องแสดงชุดตัวเลข -->
+    <section class="bg-gradient-to-br from-sky-50 via-white to-amber-50 border-2 border-sky-100 rounded-3xl p-5 sm:p-8 text-center space-y-5">
+      <div class="flex flex-col items-center justify-center gap-5">
+        <div id="numbersGrid" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4"></div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 bg-gradient-to-br from-amber-400 to-orange-500 text-white rounded-3xl px-7 py-4 shadow-lg shadow-orange-500/25">
+          <span class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-amber-50">ผลลัพธ์</span>
+          <span id="targetGoal" class="text-4xl sm:text-6xl font-black tabular-nums drop-shadow-sm">--</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+        <button type="button" onclick="startRound()"
+          class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-extrabold text-sm shadow-md shadow-emerald-500/20 transition active:scale-[0.98]">
+          ▶ เริ่ม / สุ่มข้อใหม่
+        </button>
+      </div>
+    </section>
+
+    <!-- แผงควบคุมเฉลยวิธีคิด -->
+    <section class="bg-slate-50/90 border border-slate-200/90 rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-sm font-bold text-slate-600">
+        โหมดฝึกทบทวนแบบไม่มีช่องเติมคำตอบ
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="resetScore()"
+          class="py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition active:scale-[0.98]">
+          รีเซ็ตคะแนน
+        </button>
+        <button type="button" onclick="revealSolution(false)"
+          class="py-3 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm sm:text-base shadow-md shadow-amber-500/20 transition active:scale-[0.98]">
+          เฉลยวิธีคิด
+        </button>
+      </div>
+    </section>
+
+    <!-- กล่องข้อความแจ้งเตือน / เฉลยวิธีคิด -->
+    <section id="feedbackBox" class="hidden rounded-2xl border p-4 sm:p-5 text-sm leading-relaxed space-y-2"></section>
+
+    <!-- แถบปุ่มแบบฝึกหัดด้านล่าง -->
+    <section class="pt-1 flex flex-wrap items-center justify-center gap-3">
+      <button type="button" onclick="openWorksheetPdf()"
+        class="py-3 px-6 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-extrabold text-sm shadow-md shadow-violet-600/20 transition active:scale-[0.98]">
+        📄 แบบฝึกหัด (PDF 30 ข้อ)
+      </button>
+    </section>
+  </main>
+
+  <!-- โมดอลแบบฝึกหัด 30 ข้อ สำหรับพิมพ์/บันทึกเป็น PDF -->
+  <div id="worksheetModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">📄 แบบฝึกหัดคิดเลขเร็ว By ครูฟ้า (30 ข้อ)</h2>
+          <p class="text-xs text-slate-500">เลือก "บันทึกเป็น PDF" ในหน้าต่างพิมพ์เพื่อดาวน์โหลดไฟล์ PDF</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="generateWorksheet30()"
+            class="py-2 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition">
+            🔄 สุ่มใหม่ 30 ข้อ
+          </button>
+          <button type="button" onclick="printWorksheetPdf()"
+            class="py-2 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
+            🖨 บันทึก / พิมพ์ PDF
+          </button>
+          <button type="button" onclick="closeWorksheetPdf()"
+            class="py-2 px-3.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition">
+            ปิด
+          </button>
+        </div>
+      </div>
+      <div id="worksheetContent" class="p-5 sm:p-7 overflow-y-auto space-y-6 bg-white"></div>
+    </div>
+  </div>
+
+  <script>
+    let count = 4;
+    let questionIndex = 1;
+    let duration = 30;
+    let remaining = 30;
+    let timerId = null;
+    let score = 0;
+    let streak = 0;
+    let current = null;
+    let locked = false;
+    let cachedWorksheet = [];
+
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    function getTotalQuestions() {
+      return count === 4 ? 20 : 10;
+    }
+
+    function updateQuestionCounter() {
+      document.getElementById('questionCounter').textContent = `${questionIndex}/${getTotalQuestions()}`;
+    }
+
+    function updateHud() {
+      document.getElementById('score').textContent = `${score}`;
+      document.getElementById('streak').textContent = `${streak}`;
+      updateQuestionCounter();
+    }
+
+    function resetScore() {
+      score = 0;
+      streak = 0;
+      questionIndex = 1;
+      updateHud();
+      prepareRound(false);
+    }
+
+    function setMode(newCount) {
+      count = newCount;
+      questionIndex = 1;
+      const is4 = count === 4;
+
+      document.getElementById('mode4Btn').className = is4
+        ? 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-sm transition active:scale-[0.98]'
+        : 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-sky-100/70 transition active:scale-[0.98]';
+
+      document.getElementById('mode5Btn').className = !is4
+        ? 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-sm transition active:scale-[0.98]'
+        : 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-sky-100/70 transition active:scale-[0.98]';
+
+      updateQuestionCounter();
+      prepareRound(false);
+    }
+
+    function setDuration(sec) {
+      clearInterval(timerId);
+      duration = sec;
+      remaining = sec;
+
+      document.getElementById('time30Btn').className = sec === 30
+        ? 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-500 text-white shadow-sm transition active:scale-[0.98]'
+        : 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-amber-100/70 transition active:scale-[0.98]';
+
+      document.getElementById('time60Btn').className = sec === 60
+        ? 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-violet-500 text-white shadow-sm transition active:scale-[0.98]'
+        : 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 hover:bg-amber-100/70 transition active:scale-[0.98]';
+
+      renderTimer();
+      document.getElementById('statusText').textContent = 'พร้อมเริ่ม';
+    }
+
+    function renderTimer() {
+      const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const secs = String(remaining % 60).padStart(2, '0');
+      const timerText = document.getElementById('timerText');
+      const timerBar = document.getElementById('timerBar');
+
+      timerText.textContent = `${mins}:${secs}`;
+      const pct = Math.max(0, Math.min(100, (remaining / duration) * 100));
+      timerBar.style.width = `${pct}%`;
+
+      if (remaining <= 10) {
+        timerText.className = 'text-xl font-extrabold text-rose-600 tabular-nums';
+        timerBar.className = 'h-full bg-gradient-to-r from-rose-500 to-orange-500 transition-all duration-300';
+      } else {
+        timerText.className = 'text-xl font-extrabold text-blue-600 tabular-nums';
+        timerBar.className = 'h-full bg-gradient-to-r from-sky-500 to-blue-600 transition-all duration-300';
+      }
+    }
+
+    function isValidDigitSet(numbers) {
+      const counts = new Map();
+      for (const n of numbers) {
+        counts.set(n, (counts.get(n) || 0) + 1);
+      }
+      if ((counts.get(0) || 0) > 1) return false;
+      for (const c of counts.values()) {
+        if (c > 2) return false;
+      }
+      return true;
+    }
+
+    function applyUnary(n, kind) {
+      if (kind === 'sq' && n >= 2 && n <= 9) return { val: n * n, expr: `${n}²` };
+      if (kind === 'cube' && n >= 2 && n <= 5) return { val: n * n * n, expr: `${n}³` };
+      if (kind === 'sqrt' && (n === 4 || n === 9)) return { val: Math.sqrt(n), expr: `√${n}` };
+      return { val: n, expr: `${n}` };
+    }
+
+    function buildSampleSolution(numbers, targetCount = count) {
+      const targetMin = targetCount === 4 ? 10 : 100;
+      const targetMax = targetCount === 4 ? 99 : 999;
+      const ops = ['+', '-', '×', '÷'];
+
+      for (let t = 0; t < 200; t++) {
+        const arr = [...numbers];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = randInt(0, i);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+
+        const items = arr.map((n) => {
+          if (Math.random() < 0.25) {
+            const kind = ['sq', 'cube', 'sqrt'][randInt(0, 2)];
+            return applyUnary(n, kind);
+          }
+          return { val: n, expr: `${n}` };
+        });
+
+        const groups = [{ val: items[0].val, expr: items[0].expr, steps: [] }];
+        for (let i = 1; i < items.length; i++) {
+          const op = ops[randInt(0, ops.length - 1)];
+          const cur = items[i];
+          const last = groups[groups.length - 1];
+
+          if (op === '×') {
+            const nextVal = last.val * cur.val;
+            if (Math.abs(nextVal) > 5000) return null;
+            last.steps.push(`${last.expr} × ${cur.expr} = ${nextVal}`);
+            last.val = nextVal;
+            last.expr = `(${last.expr} × ${cur.expr})`;
+          } else if (op === '÷' && cur.val !== 0 && last.val % cur.val === 0) {
+            const nextVal = last.val / cur.val;
+            last.steps.push(`${last.expr} ÷ ${cur.expr} = ${nextVal}`);
+            last.val = nextVal;
+            last.expr = `(${last.expr} ÷ ${cur.expr})`;
+          } else if (op === '-') {
+            groups.push({ val: -cur.val, expr: `- ${cur.expr}`, steps: [] });
+          } else {
+            groups.push({ val: cur.val, expr: `+ ${cur.expr}`, steps: [] });
+          }
+        }
+
+        let total = 0;
+        const steps = [];
+        const exprParts = [];
+        groups.forEach((g, idx) => {
+          steps.push(...g.steps);
+          total += g.val;
+          if (idx === 0) {
+            exprParts.push(g.expr.replace(/^\+\s*/, ''));
+          } else {
+            exprParts.push(g.val < 0 ? `- ${Math.abs(g.val)}` : `+ ${g.val}`);
+          }
+        });
+
+        if (Number.isInteger(total) && total >= targetMin && total <= targetMax) {
+          steps.push(`รวมผลลัพธ์ = ${total}`);
+          return {
+            value: total,
+            expr: exprParts.join(' '),
+            steps
+          };
+        }
+      }
+      return null;
+    }
+
+    function generateSetProblem(targetCount = count) {
+      const targetMin = targetCount === 4 ? 10 : 100;
+      const targetMax = targetCount === 4 ? 99 : 999;
+
+      let bestCandidate = null;
+      let bestNumbers = null;
+
+      for (let attempt = 0; attempt < 1200; attempt++) {
+        const numbers = Array.from({ length: targetCount }, () => randInt(0, 9));
+        if (!isValidDigitSet(numbers)) continue;
+
+        const candidate = buildSampleSolution(numbers, targetCount);
+        if (!candidate) continue;
+
+        if (candidate.value >= targetMin && candidate.value <= targetMax) {
+          return {
+            numbers,
+            target: candidate.value,
+            solutionExpr: candidate.expr,
+            solutionValue: candidate.value,
+            solutionSteps: candidate.steps
+          };
+        }
+
+        const distToRange = candidate.value < targetMin
+          ? targetMin - candidate.value
+          : candidate.value - targetMax;
+        if (!bestCandidate || distToRange < bestCandidate.dist) {
+          bestCandidate = { ...candidate, dist: distToRange };
+          bestNumbers = numbers;
+        }
+      }
+
+      if (bestCandidate && bestNumbers) {
+        const clampedTarget = Math.max(targetMin, Math.min(targetMax, bestCandidate.value));
+        return {
+          numbers: bestNumbers,
+          target: clampedTarget,
+          solutionExpr: bestCandidate.expr,
+          solutionValue: bestCandidate.value,
+          solutionSteps: [
+            ...bestCandidate.steps,
+            `ค่าใกล้เคียงที่สุดจากชุดเลข: ${bestCandidate.value} (ผลลัพธ์ ${clampedTarget})`
+          ]
+        };
+      }
+
+      return targetCount === 4
+        ? {
+            numbers: [4, 9, 5, 7],
+            target: 83,
+            solutionExpr: '(9 × 7) + (5 × 4)',
+            solutionValue: 83,
+            solutionSteps: ['9 × 7 = 63', '5 × 4 = 20', '63 + 20 = 83']
+          }
+        : {
+            numbers: [8, 9, 7, 6, 5],
+            target: 534,
+            solutionExpr: '(9 × 8 × 7) + (6 × 5)',
+            solutionValue: 534,
+            solutionSteps: ['9 × 8 × 7 = 504', '6 × 5 = 30', '504 + 30 = 534']
+          };
+    }
+
+    function renderNumbersGrid(prob) {
+      const grid = document.getElementById('numbersGrid');
+      grid.innerHTML = '';
+
+      const palette = [
+        'from-sky-400 to-blue-500 text-white shadow-sky-500/25',
+        'from-amber-400 to-orange-500 text-white shadow-orange-500/25',
+        'from-emerald-400 to-teal-500 text-white shadow-emerald-500/25',
+        'from-violet-400 to-purple-500 text-white shadow-purple-500/25',
+        'from-pink-400 to-rose-500 text-white shadow-rose-500/25'
+      ];
+
+      prob.numbers.forEach((num, idx) => {
+        const pill = document.createElement('div');
+        const colorClass = palette[idx % palette.length];
+        pill.className = `tile-pop min-w-[5rem] sm:min-w-[6.75rem] px-4 py-3.5 sm:px-5 sm:py-4 rounded-3xl bg-gradient-to-br ${colorClass} text-4xl sm:text-6xl font-black tabular-nums shadow-lg`;
+        pill.textContent = `${num}`;
+        grid.appendChild(pill);
+      });
+
+      document.getElementById('targetGoal').textContent = `${prob.target}`;
+    }
+
+    function prepareRound(shouldStartTimer) {
+      clearInterval(timerId);
+      locked = false;
+      current = generateSetProblem(count);
+      remaining = duration;
+      renderTimer();
+      renderNumbersGrid(current);
+      updateQuestionCounter();
+      hideFeedback();
+
+      if (!shouldStartTimer) {
+        document.getElementById('statusText').textContent = 'พร้อมเริ่ม';
+        return;
+      }
+
+      document.getElementById('statusText').textContent = `กำลังจับเวลา (ข้อ ${questionIndex}/${getTotalQuestions()})`;
+      timerId = setInterval(() => {
+        remaining--;
+        renderTimer();
+        if (remaining <= 0) {
+          clearInterval(timerId);
+          revealSolution(true);
+        }
+      }, 1000);
+    }
+
+    function startRound() {
+      prepareRound(true);
+    }
+
+    function hideFeedback() {
+      const box = document.getElementById('feedbackBox');
+      box.className = 'hidden rounded-2xl border p-4 sm:p-5 text-sm leading-relaxed space-y-2';
+      box.innerHTML = '';
+    }
+
+    function showFeedback(type, title, bodyHtml) {
+      const box = document.getElementById('feedbackBox');
+      const palette = type === 'ok'
+        ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+        : 'bg-rose-50 border-rose-300 text-rose-950';
+      box.className = `rounded-2xl border p-4 sm:p-5 text-sm leading-relaxed space-y-2 ${palette}`;
+      box.innerHTML = `<div class="font-extrabold text-base">${title}</div>${bodyHtml}`;
+    }
+
+    function buildExplanation(prob) {
+      const stepsHtml = prob.solutionSteps
+        .map((s) => `<li class="text-slate-700 font-medium">${s}</li>`)
+        .join('');
+
+      return `
+        <div class="text-base font-extrabold text-slate-900">
+          ผลลัพธ์: <span class="text-amber-600">${prob.target}</span> · ตัวอย่างวิธีคิดได้: <span class="text-emerald-600">${prob.solutionValue}</span>
+        </div>
+        <div class="text-slate-700">สมการตัวอย่าง: <code class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-blue-700 font-bold">${prob.solutionExpr}</code></div>
+        <ul class="list-disc pl-5 space-y-1">${stepsHtml}</ul>
+      `;
+    }
+
+    function revealSolution(isTimeout) {
+      if (!current) return;
+      clearInterval(timerId);
+      if (!locked) {
+        score += count === 4 ? 5 : 10;
+        streak++;
+      }
+      locked = true;
+      document.getElementById('statusText').textContent = isTimeout ? 'หมดเวลา!' : 'เฉลยวิธีคิดแล้ว';
+      showFeedback(
+        isTimeout ? 'bad' : 'ok',
+        isTimeout ? '⏰ หมดเวลา!' : '💡 เฉลยวิธีคิดตัวอย่าง',
+        buildExplanation(current)
+      );
+      const totalQ = getTotalQuestions();
+      questionIndex = questionIndex < totalQ ? questionIndex + 1 : 1;
+      updateHud();
+    }
+
+    function buildWorksheetItems(totalItems) {
+      const items = [];
+      for (let i = 1; i <= totalItems; i++) {
+        const itemCount = i <= 20 ? 4 : 5;
+        const prob = generateSetProblem(itemCount);
+        items.push({ index: i, count: itemCount, ...prob });
+      }
+      return items;
+    }
+
+    function renderWorksheetHtml(items) {
+      const rowsHtml = items.map((item) => `
+        <tr class="border-b border-slate-200 align-top">
+          <td class="py-2.5 pr-2 font-bold text-slate-700">${item.index}</td>
+          <td class="py-2.5 px-2 font-extrabold text-blue-700 tracking-wider">${item.numbers.join('  ')}</td>
+          <td class="py-2.5 px-2 font-extrabold text-amber-600 text-center">${item.target}</td>
+          <td class="py-2.5 pl-3 text-slate-500">.......................................................</td>
+        </tr>
+      `).join('');
+
+      const answerRows = items.map((item) => `
+        <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs">
+          <div class="font-bold text-slate-800">ข้อ ${item.index} (${item.count} ตัว) → ผลลัพธ์ ${item.target}</div>
+          <div class="text-blue-700 font-semibold mt-0.5">${item.solutionExpr} = ${item.solutionValue}</div>
+        </div>
+      `).join('');
+
+      return `
+        <div id="printableWorksheet" class="space-y-6">
+          <div class="text-center border-b-2 border-slate-800 pb-3">
+            <h1 class="text-2xl font-black text-slate-900">แบบฝึกหัดคิดเลขเร็ว By ครูฟ้า</h1>
+            <p class="text-sm text-slate-600 mt-1">จำนวน 30 ข้อ (ข้อ 1–20: 4 ตัว ผลลัพธ์ 2 หลัก · ข้อ 21–30: 5 ตัว ผลลัพธ์ 3 หลัก)</p>
+            <div class="flex justify-between text-xs text-slate-700 mt-3">
+              <span>ชื่อ-นามสกุล ......................................................</span>
+              <span>เลขที่ .......... คะแนน ..........</span>
+            </div>
+          </div>
+
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b-2 border-slate-300 text-slate-800">
+                <th class="py-2 pr-2 text-left w-12">ข้อ</th>
+                <th class="py-2 px-2 text-left w-36">ชุดตัวเลข</th>
+                <th class="py-2 px-2 text-center w-24">ผลลัพธ์</th>
+                <th class="py-2 pl-3 text-left">วิธีคิด / คำตอบ</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+
+          <div class="pt-4 border-t-2 border-dashed border-slate-300" style="page-break-before: always;">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-3">เฉลยวิธีคิด (30 ข้อ)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${answerRows}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function generateWorksheet30() {
+      cachedWorksheet = buildWorksheetItems(30);
+      document.getElementById('worksheetContent').innerHTML = renderWorksheetHtml(cachedWorksheet);
+    }
+
+    function openWorksheetPdf() {
+      if (!cachedWorksheet.length) {
+        generateWorksheet30();
+      }
+      document.getElementById('worksheetModal').classList.remove('hidden');
+    }
+
+    function closeWorksheetPdf() {
+      document.getElementById('worksheetModal').classList.add('hidden');
+    }
+
+    function printWorksheetPdf() {
+      try {
+        const content = document.getElementById('printableWorksheet');
+        if (!content) return;
+        const printWin = window.open('', '_blank', 'width=900,height=700');
+        if (!printWin) {
+          showFeedback('bad', '⚠️ เปิดหน้าต่างพิมพ์ไม่ได้', 'กรุณาอนุญาตป๊อปอัปในเบราว์เซอร์เพื่อบันทึกเป็น PDF ครับ');
+          return;
+        }
+        const closeTag = '</' + 'script>';
+        printWin.document.write(`
+          <!DOCTYPE html>
+          <html lang="th">
+          <head>
+            <meta charset="UTF-8" />
+            <title>แบบฝึกหัดคิดเลขเร็ว By ครูฟ้า (30 ข้อ)</title>
+            <script src="https://cdn.tailwindcss.com">${closeTag}
+            <style>
+              body { font-family: 'Noto Sans Thai', sans-serif; padding: 20px; color: #0f172a; }
+              @media print { body { padding: 0; } }
+            </style>
+          </head>
+          <body>${content.outerHTML}</body>
+          </html>
+        `);
+        printWin.document.close();
+        printWin.focus();
+        setTimeout(() => {
+          printWin.print();
+        }, 350);
+      } catch (err) {
+        showFeedback('bad', '⚠️ เกิดข้อผิดพลาดในการพิมพ์', 'ไม่สามารถเปิดหน้าต่างพิมพ์ได้ในขณะนี้ครับ');
+      }
+    }
+
+    (function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const qMode = Number(params.get('mode'));
+      const qTime = Number(params.get('time'));
+      if (qTime === 60) {
+        setDuration(60);
+      } else {
+        setDuration(30);
+      }
+      if (qMode === 5) {
+        setMode(5);
+      } else {
+        prepareRound(false);
+      }
+    })();
+  </script>
+</body>
+</html>
